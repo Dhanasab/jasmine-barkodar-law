@@ -71,47 +71,20 @@
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   });
-  each('[role=tablist]', function (list) {
-    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role=tab]'));
-    function select(tab, focus) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        t.tabIndex = on ? 0 : -1;
-        var panel = document.getElementById(t.getAttribute('aria-controls'));
-        if (panel) panel.hidden = !on;
-      });
-      if (focus) tab.focus();
-    }
-    tabs.forEach(function (t, i) {
-      t.tabIndex = t.getAttribute('aria-selected') === 'true' ? 0 : -1;
-      t.addEventListener('click', function () { select(t); });
-      t.addEventListener('keydown', function (e) {
-        var j = null, n = tabs.length;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % n;
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + n) % n;
-        else if (e.key === 'Home') j = 0;
-        else if (e.key === 'End') j = n - 1;
-        if (j !== null) { e.preventDefault(); select(tabs[j], true); }
-      });
+  each('.belt', function (belt) {
+    var ul = belt.querySelector('ul'), stop = belt.querySelector('.belt-stop'), calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if (calm) return;
+    var copy = ul.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    each('a', function (a) { a.tabIndex = -1; }, copy);
+    each('img', function (i) { i.alt = ''; }, copy);
+    ul.parentNode.appendChild(copy);
+    belt.classList.add('run');
+    stop.hidden = false;
+    stop.addEventListener('click', function () {
+      var off = belt.classList.toggle('paused');
+      stop.setAttribute('aria-label', stop.getAttribute(off ? 'data-play' : 'data-pause'));
     });
-  });
-  each('.sides', function (box) {
-    var party = document.querySelector('.say .party'), chips = box.parentNode.querySelectorAll('.chips a');
-    function pick(btn, tapped) {
-      var side = btn.getAttribute('data-side');
-      each('button', function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); }, box);
-      Array.prototype.forEach.call(chips, function (c) { var s = c.getAttribute('data-side'); c.hidden = !!s && s !== side; });
-      if (!tapped || !party || party.textContent === btn.getAttribute('data-party')) return;
-      party.classList.remove('swap');
-      party.textContent = btn.getAttribute('data-party');
-      void party.offsetWidth;
-      party.classList.add('swap');
-      track('situation_pick', { situation: side });
-    }
-    box.hidden = false;
-    pick(box.querySelector('[aria-pressed=true]'));
-    box.addEventListener('click', function (e) { var b = closest(e.target, 'button'); if (b) pick(b, true); });
   });
   each('.map-facade', function (box) {
     var btn = box.querySelector('button');
@@ -129,7 +102,6 @@
   var phone = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
   if (phone) {
     document.documentElement.classList.add('is-phone');
-    each('a[data-sms]', function (a) { a.setAttribute('href', a.getAttribute('data-sms')); });
   }
   var ASK = {
     en: { num: { title: 'Text us from your phone', text: 'Send a text to this number:', copy: 'Copy number' },
@@ -200,7 +172,7 @@
       if (!msg.value.trim()) { msg.value = ''; msg.reportValidity(); return; }
       q('.me').textContent = msg.value.trim();
       one.hidden = true; two.hidden = false;
-      q('#ch-n').focus({ preventScroll: true });
+      q('#ch-p').focus({ preventScroll: true });
     }
     open.addEventListener('click', function () { show(box.hidden); });
     tease.addEventListener('click', function () { show(true); });
@@ -256,36 +228,26 @@
   });
   function messageFrom(form) {
     var f = new FormData(form), lines = [];
-    ['Name', 'Phone', 'Case type', 'When', 'Has a lawyer', 'Day', 'Time', 'Meeting', 'Date of incident', 'Reply by', 'Message'].forEach(function (k) { var v = f.get(k); if (v) lines.push(k + ': ' + v); });
+    ['Name', 'Phone', 'Case type', 'Day', 'Time', 'Meeting', 'Reply by', 'Message'].forEach(function (k) { var v = f.get(k); if (v) lines.push(k + ': ' + v); });
     var head = form.classList.contains('booking') ? 'Consultation request' : 'Free case review';
     return head + '\n' + lines.join('\n');
   }
-  each('form.quiz', function (form) {
-    var steps = Array.prototype.slice.call(form.querySelectorAll('fieldset')), at = 0;
-    function go(n, focus) {
-      at = Math.max(0, Math.min(n, steps.length - 1));
-      steps.forEach(function (s, i) { s.hidden = i !== at; });
-      if (focus) { var f = steps[at].querySelector('input:checked') || steps[at].querySelector('input'); if (f) f.focus({ preventScroll: true }); }
+  each('form.quick', function (form) {
+    var what = form.querySelector('.q-what'), tel = form.querySelector('.q-tel'), picked = form.querySelector('.q-picked'), num = form.querySelector('[name=Phone]');
+    if (!what) return;
+    function toTel(focus) {
+      var on = what.querySelector('input:checked');
+      if (!on) { what.querySelector('input').reportValidity(); return; }
+      picked.querySelector('b').textContent = on.nextElementSibling.textContent;
+      picked.hidden = false; what.hidden = true; tel.hidden = false;
+      if (focus) num.focus({ preventScroll: true });
+      track('form_start', { form_location: placeOf(form) });
     }
-    function next() {
-      var first = steps[at].querySelector('input[type=radio]');
-      if (first && !steps[at].querySelector('input:checked')) { first.reportValidity(); return; }
-      go(at + 1, true);
-      if (at === steps.length - 1) track('case_check_finished');
-    }
-    form.classList.add('stepped');
-    go(0);
-    if (location.hash === '#case-check') {
-      window.addEventListener('load', function () { setTimeout(function () { document.getElementById('case-check').scrollIntoView({ behavior: 'instant' }); }, 60); });
-    }
-    form.addEventListener('click', function (e) {
-      if (closest(e.target, '.q-next')) next();
-      else if (closest(e.target, '.q-back')) go(at - 1, true);
-      else if (e.target.type === 'radio' && e.detail > 0 && at !== 1) setTimeout(next, 180);
-    });
-    form.addEventListener('submit', function (e) {
-      if (at < steps.length - 1) { e.preventDefault(); e.stopImmediatePropagation(); next(); }
-    });
+    tel.hidden = true;
+    what.addEventListener('click', function (e) { if (e.target.type === 'radio' && e.detail > 0) toTel(true); });
+    what.addEventListener('keydown', function (e) { if (e.key === 'Enter' || (e.key === ' ' && e.target.checked)) { e.preventDefault(); if (e.target.type === 'radio') e.target.checked = true; toTel(true); } });
+    picked.querySelector('button').addEventListener('click', function () { what.hidden = false; tel.hidden = true; (what.querySelector('input:checked') || what.querySelector('input')).focus({ preventScroll: true }); });
+    form.addEventListener('submit', function (e) { if (tel.hidden) { e.preventDefault(); e.stopImmediatePropagation(); toTel(true); } });
   });
   var SEND = { en: 'Text it to us', es: 'Enviar por mensaje de texto', fa: 'ارسال با پیامک', he: 'שליחה בהודעת טקסט' };
   var BADTEL = { en: 'Please enter a phone number with area code.', es: 'Escriba un número de teléfono con código de área.', fa: 'لطفاً شماره تلفن را با کد منطقه وارد کنید.', he: 'נא להזין מספר טלפון עם קידומת אזור.' };
@@ -295,6 +257,7 @@
       var n = tel.value.replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/\D/g, '').length;
       tel.setCustomValidity(tel.value && n < 10 ? BADTEL[lang] || BADTEL.en : '');
     }
+    if (tel && tel.type === 'hidden') tel = null;
     if (tel) tel.addEventListener('input', checkTel);
     var box = form.parentNode;
     var ok = box.querySelector('.form-ok');
@@ -316,6 +279,7 @@
       if (trap && trap.value) return;
       var endpoint = CONFIG.formEndpoint || form.getAttribute('action') || '';
       function byText(reason) {
+        if (form.classList.contains('details')) { form.hidden = true; show(ok); return; }
         fail(reason);
         if (!phone) { askToText(messageFrom(form)); return; }
         if (err) err.hidden = true;
@@ -337,8 +301,15 @@
           form.hidden = true;
           if (err) err.hidden = true;
           each('.form-sms', function (n) { n.hidden = true; }, box);
-          show(ok);
-          track(form.classList.contains('booking') ? 'book_request' : 'generate_lead', { form_location: placeOf(form) });
+          var more = form.classList.contains('quick') ? box.querySelector('form.details') : null;
+          if (more) {
+            more.querySelector('[name=Phone]').value = tel.value;
+            var c = form.querySelector('input[type=radio]:checked');
+            if (c) { var h = document.createElement('input'); h.type = 'hidden'; h.name = 'Case type'; h.value = c.value; more.appendChild(h); }
+            more.hidden = false;
+            more.querySelector('.got').focus({ preventScroll: true });
+          } else show(ok);
+          track(form.classList.contains('booking') ? 'book_request' : form.classList.contains('details') ? 'lead_details' : 'generate_lead', { form_location: placeOf(form) });
         })
         .catch(function () { byText('network'); });
     });
