@@ -366,13 +366,17 @@ footer .legal .links a{margin-inline-end:18px}
 .chat form.intake .btn{width:100%;margin-top:10px}
 .chat fieldset{margin:12px 0 0}
 .chat legend{font-weight:700;color:var(--black);margin-bottom:6px}
-[dir=rtl] body,[dir=rtl] .btn,[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] h4,[dir=rtl] summary,[dir=rtl] legend,[dir=rtl] button,[dir=rtl] input,[dir=rtl] select,[dir=rtl] textarea,[dir=rtl] .pick b,[dir=rtl] nav.main>ul>li>a,[dir=rtl] .mbar a,[dir=rtl] .hdr-phone .hp-s,[dir=rtl] .grp,[dir=rtl] .region b{font-family:"Vazirmatn",var(--b)!important;font-stretch:100%}
+html[lang=fa]{--rtl:"Vazirmatn"}
+html[lang=he]{--rtl:"IBM Plex Sans Hebrew"}
+[dir=rtl] body,[dir=rtl] .btn,[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] h4,[dir=rtl] summary,[dir=rtl] legend,[dir=rtl] button,[dir=rtl] input,[dir=rtl] select,[dir=rtl] textarea,[dir=rtl] .pick b,[dir=rtl] nav.main>ul>li>a,[dir=rtl] .mbar a,[dir=rtl] .hdr-phone .hp-s,[dir=rtl] .grp,[dir=rtl] .region b{font-family:var(--rtl),var(--b)!important;font-stretch:100%}
 [dir=rtl] h1{font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.35}
 [dir=rtl] h2,[dir=rtl] .quiz legend{font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.4}
 [dir=rtl] .panel h3,[dir=rtl] .card-form>h2,[dir=rtl] .card-form>h3{font-size:1.45rem;line-height:1.4}
 [dir=rtl] details.faq summary{padding:16px 0 16px 44px}
 [dir=rtl] form.intake select{background-position:left 13px center}
 [dir=rtl] .rev{text-align:left}
+html[lang=he] .days .pick>span{padding-inline:3px;font-size:.92rem;white-space:nowrap}
+.form-ok a[href^="tel:"],.form-sms a[href^="tel:"],.form-err a[href^="tel:"]{white-space:nowrap}
 @media (min-width:1261px){
   .hdr-book{padding:11px 16px;white-space:nowrap}
 }
@@ -447,7 +451,10 @@ footer .legal .links a{margin-inline-end:18px}
   [id]{scroll-margin-top:84px}
   section.s{padding:52px 0}
   .head{margin-bottom:24px}
-  .topbar{display:none}
+  .topbar .msg{display:none}
+  .topbar .wrap{min-height:0}
+  .topbar .langs{flex:1;justify-content:space-between;gap:8px;border-bottom:1px solid #3a3d41}
+  .topbar .langs a:not(.call){padding:9px 6px;font-size:1rem;line-height:1.5}
   header.site .wrap{min-height:62px;gap:8px;padding-inline:14px}
   .brand{flex:0 1 auto}
   .brand img{width:100%;max-width:182px;height:auto}
@@ -517,7 +524,7 @@ footer .legal .links a{margin-inline-end:18px}
   .chat .chat-box{position:static;width:100%;max-height:88vh;max-height:88dvh}
 }
 @media (max-width:400px){.form-ok .ok-save{padding-inline:10px;font-size:.98rem}}
-@media (max-width:340px){.brand img{max-width:138px}.hdr-phone .hp-s{padding:10px 9px;font-size:.92rem}.mbar a{font-size:.92rem}}
+@media (max-width:340px){.brand img{max-width:138px}.hdr-phone .hp-s{padding:10px 9px;font-size:.92rem}.mbar a{font-size:.92rem}html[lang=he] .days .pick>span{font-size:.86rem;padding-inline:0}}
 @media (max-height:500px) and (max-width:1020px){ 
   .topbar{display:none}
   header.site .wrap{min-height:54px}

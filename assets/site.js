@@ -5,7 +5,8 @@
   var TEXT = {
     en: { sending: 'Sending…', open: 'Open menu', close: 'Close menu' },
     es: { sending: 'Enviando…', open: 'Abrir menú', close: 'Cerrar menú' },
-    fa: { sending: 'در حال ارسال…', open: 'باز کردن منو', close: 'بستن منو' }
+    fa: { sending: 'در حال ارسال…', open: 'باز کردن منو', close: 'بستن منو' },
+    he: { sending: 'שולח…', open: 'פתיחת התפריט', close: 'סגירת התפריט' }
   };
   var T = TEXT[lang] || TEXT.en;
   function each(sel, fn, root) { Array.prototype.forEach.call((root || document).querySelectorAll(sel), fn); }
@@ -136,7 +137,9 @@
     es: { num: { title: 'Escríbanos desde su teléfono', text: 'Envíe un mensaje de texto a este número:', copy: 'Copiar número' },
           msg: { title: 'Aún no se ha enviado: falta un paso', text: 'Copie este mensaje y envíenoslo por texto, o llámenos y tomaremos los datos por teléfono.', copy: 'Copiar mensaje' }, done: 'Copiado', close: 'Cerrar' },
     fa: { num: { title: 'از تلفن خود پیامک بفرستید', text: 'به این شماره پیامک بفرستید:', copy: 'کپی شماره' },
-          msg: { title: 'هنوز ارسال نشده است: یک قدم دیگر', text: 'این پیام را کپی کنید و برای ما پیامک بفرستید، یا تماس بگیرید تا اطلاعات را تلفنی بگیریم.', copy: 'کپی پیام' }, done: 'کپی شد', close: 'بستن' }
+          msg: { title: 'هنوز ارسال نشده است: یک قدم دیگر', text: 'این پیام را کپی کنید و برای ما پیامک بفرستید، یا تماس بگیرید تا اطلاعات را تلفنی بگیریم.', copy: 'کپی پیام' }, done: 'کپی شد', close: 'بستن' },
+    he: { num: { title: 'שלחו לנו הודעה מהטלפון', text: 'שלחו הודעת טקסט למספר הזה:', copy: 'העתקת המספר' },
+          msg: { title: 'עדיין לא נשלח: נשאר עוד צעד אחד', text: 'העתיקו את ההודעה ושלחו לנו אותה, או התקשרו ונרשום את הפרטים בטלפון.', copy: 'העתקת ההודעה' }, done: 'הועתק', close: 'סגירה' }
   };
   function askToText(message) {
     var A = ASK[lang] || ASK.en, V = message ? A.msg : A.num, d = document.createElement('dialog');
@@ -240,7 +243,7 @@
     b.addEventListener('click', function () { navigator.share({ title: document.title, url: location.href }).catch(function () {}); track('share_click'); });
   });
   each('.booking .days', function (box) {
-    var d = new Date(), out = '', n = 0, loc = lang === 'fa' ? 'fa-IR-u-ca-gregory' : lang === 'es' ? 'es-US' : 'en-US';
+    var d = new Date(), out = '', n = 0, loc = lang === 'fa' ? 'fa-IR-u-ca-gregory' : lang === 'es' ? 'es-US' : lang === 'he' ? 'he-IL' : 'en-US';
     while (n < 8) {
       d.setDate(d.getDate() + 1);
       if (d.getDay() === 0 || d.getDay() === 6) continue;
@@ -284,8 +287,8 @@
       if (at < steps.length - 1) { e.preventDefault(); e.stopImmediatePropagation(); next(); }
     });
   });
-  var SEND = { en: 'Text it to us', es: 'Enviar por mensaje de texto', fa: 'ارسال با پیامک' };
-  var BADTEL = { en: 'Please enter a phone number with area code.', es: 'Escriba un número de teléfono con código de área.', fa: 'لطفاً شماره تلفن را با کد منطقه وارد کنید.' };
+  var SEND = { en: 'Text it to us', es: 'Enviar por mensaje de texto', fa: 'ارسال با پیامک', he: 'שליחה בהודעת טקסט' };
+  var BADTEL = { en: 'Please enter a phone number with area code.', es: 'Escriba un número de teléfono con código de área.', fa: 'لطفاً شماره تلفن را با کد منطقه وارد کنید.', he: 'נא להזין מספר טלפון עם קידומת אזור.' };
   each('form.intake', function (form) {
     var tel = form.querySelector('[name=Phone]');
     function checkTel() {
