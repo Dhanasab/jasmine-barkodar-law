@@ -95,6 +95,23 @@
       });
     });
   });
+  each('.sides', function (box) {
+    var party = document.querySelector('.say .party'), chips = box.parentNode.querySelectorAll('.chips a');
+    function pick(btn, tapped) {
+      var side = btn.getAttribute('data-side');
+      each('button', function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); }, box);
+      Array.prototype.forEach.call(chips, function (c) { var s = c.getAttribute('data-side'); c.hidden = !!s && s !== side; });
+      if (!tapped || !party || party.textContent === btn.getAttribute('data-party')) return;
+      party.classList.remove('swap');
+      party.textContent = btn.getAttribute('data-party');
+      void party.offsetWidth;
+      party.classList.add('swap');
+      track('situation_pick', { situation: side });
+    }
+    box.hidden = false;
+    pick(box.querySelector('[aria-pressed=true]'));
+    box.addEventListener('click', function (e) { var b = closest(e.target, 'button'); if (b) pick(b, true); });
+  });
   each('.map-facade', function (box) {
     var btn = box.querySelector('button');
     if (!btn) return;
@@ -196,8 +213,26 @@
     place();
     window.addEventListener('scroll', function () {
       place();
-      if (!seen && tease.hidden && !chat.classList.contains('top') && window.pageYOffset > window.innerHeight * 1.2) { tease.hidden = false; track('chat_teaser'); setTimeout(hush, 12000); seen = true; }
+      if (window.innerWidth > 1020 && !seen && tease.hidden && !chat.classList.contains('top') && window.pageYOffset > window.innerHeight * 1.2) { tease.hidden = false; track('chat_teaser'); setTimeout(hush, 12000); seen = true; }
     }, { passive: true });
+  });
+  var small = window.matchMedia ? window.matchMedia('(max-width:640px)') : { matches: false }, lists = 0;
+  each('footer .cols h2', function (h) {
+    var list = h.nextElementSibling, name = h.innerHTML;
+    if (!list || list.tagName !== 'UL') return;
+    list.id = 'f-list' + (lists += 1);
+    function fit() {
+      h.innerHTML = small.matches ? '<button type="button" aria-expanded="false" aria-controls="' + list.id + '">' + name + '</button>' : name;
+      list.hidden = small.matches;
+    }
+    h.addEventListener('click', function (e) {
+      var b = closest(e.target, 'button');
+      if (!b) return;
+      list.hidden = !list.hidden;
+      b.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
+    });
+    fit();
+    if (small.addEventListener) small.addEventListener('change', fit);
   });
   each('.share', function (b) {
     if (!navigator.share) return;
