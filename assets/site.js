@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var CONFIG = {"formEndpoint": "#", "tel": "+13102790135", "phone": "(310) 279-0135", "ga4": ""};
+  var CONFIG = {"formEndpoint": "https://formspree.io/f/xgayqkbl", "tel": "+13102790135", "phone": "(310) 279-0135", "ga4": ""};
   var lang = (document.documentElement.getAttribute('lang') || 'en').slice(0, 2);
   var TEXT = {
     en: { sending: 'Sending…', open: 'Open menu', close: 'Close menu' },
@@ -290,7 +290,9 @@
       if (!endpoint || endpoint === '#') { byText('not_configured'); return; }
       if (!window.fetch || !window.FormData) { form.submit(); return; }
       if (btn) { btn.disabled = true; btn.textContent = T.sending; }
-      window.fetch(endpoint, { method: 'POST', body: new URLSearchParams(new FormData(form)).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'text/html' } })
+      var subj = form.querySelector('[name=subject]'), numb = form.querySelector('[name=Phone]');
+      if (subj && numb) subj.value = (form.classList.contains('booking') ? 'Appointment request: ' : form.classList.contains('chat-form') ? 'Website chat: ' : form.classList.contains('details') ? 'More details from ' : 'New lead: ') + numb.value;
+      window.fetch(endpoint, { method: 'POST', body: new URLSearchParams(new FormData(form)).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' } })
         .then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           if (ok && form.classList.contains('booking')) {
